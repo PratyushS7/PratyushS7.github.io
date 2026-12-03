@@ -22,7 +22,7 @@
   .price { color: var(--muted); font-size: 0.95rem; }
   ul { padding-left: 20px; margin: 8px 0 0; }
   li { margin: 4px 0; }
-  img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+  img, video { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
   .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
   .metric { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
   .metric b { display: block; font-size: 1.3rem; }
@@ -67,7 +67,7 @@
   <h2>Proof</h2>
   <div class="card">
     <h3>video-moments: a 12-minute film to 3 ready-to-post clips in 70 seconds</h3>
-    <img src="preview.jpg" alt="Three vertical clips with hooks and captions, rendered from the open film Tears of Steel">
+    <video src="showcase.mp4" poster="preview.jpg" autoplay muted loop playsinline aria-label="25-second demo: a film is indexed, three moments are picked and rendered as captioned vertical clips"></video>
     <div class="metrics">
       <div class="metric"><b>70 s</b>end to end, locally on a 16 GB Mac</div>
       <div class="metric"><b>79%</b>of official subtitle lines found</div>
@@ -75,7 +75,7 @@
       <div class="metric"><b>−14 LUFS</b>±0.5 LU on every clip</div>
     </div>
     <p>Speech-only transcription (Silero VAD + Whisper), shot and loudness signals, moments proposed by a local LLM for a human editor to approve, and 9:16 renders with captions. The README documents the measured trade-offs behind each default.</p>
-    <p><a href="https://github.com/PratyushS7/video-moments">Code and demo on GitHub</a></p>
+    <p><a href="https://pratyushs7.github.io/video-moments/"><b>Try the interactive demo</b></a>: play the film, click the transcript, preview each moment · <a href="https://github.com/PratyushS7/video-moments">Code on GitHub</a></p>
   </div>
   <div class="grid" style="margin-top:16px">
     <div class="card">
@@ -87,7 +87,7 @@
         <li>0 vulnerable packages</li>
         <li>9 → 0 outdated packages</li>
       </ul>
-      <p style="margin-top:8px"><a href="https://github.com/instantiator/presence/pull/45">Pull request</a> · sample assessment on request</p>
+      <p style="margin-top:8px"><a href="https://github.com/instantiator/presence/pull/45">Pull request</a> · <a href="assessment.html">See the sample assessment</a></p>
     </div>
     <div class="card">
       <h3>Private production pipeline</h3>

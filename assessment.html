@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample .NET 10 upgrade assessment</title>
+<meta name="description" content="A real, client-ready .NET 8 to .NET 10 upgrade assessment, written before upgrading an open-source project.">
+<style>
+  body { margin:0; font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#16181d; background:#fff; }
+  main { max-width:860px; margin:0 auto; padding:32px 20px 64px; }
+  .note { background:#f3f6ff; border:1px solid #d6e0ff; border-radius:12px; padding:14px 16px; margin-bottom:24px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; font-size:.92rem; display:block; overflow-x:auto; }
+  th, td { border:1px solid #e3e5ea; padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:#f6f7f9; } code { background:#f3f4f6; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  h1 { font-size:1.6rem; line-height:1.3; } h2 { margin-top:32px; } a { color:#2f6fed; }
+</style></head><body><main>
+<div class="note"><b>Sample deliverable.</b> This is the assessment I wrote before upgrading the open-source project
+<a href="https://github.com/instantiator/presence">instantiator/presence</a> from .NET 8 to .NET 10. The upgrade
+itself is <a href="https://github.com/instantiator/presence/pull/45">pull request #45</a>. A $150 assessment of your
+application looks like this, for your codebase. <a href="./">Back to the site</a></div>
+<h1 dir="auto">Upgrade assessment: instantiator/presence, .NET 8 → .NET 10 (LTS)</h1>
+<p dir="auto">Prepared 2 Dec 2026 for issue <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6592804076" data-permission-text="Title is private" data-url="https://github.com/instantiator/presence/issues/39" data-hovercard-type="issue" data-hovercard-url="/instantiator/presence/issues/39/hovercard" href="https://github.com/instantiator/presence/issues/39">#39</a>. Baseline: <code class="notranslate">main</code> at <code class="notranslate">79cab1c</code>.</p>
+<p dir="auto"><strong>Why now.</strong> Microsoft's <a href="https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core" rel="nofollow">support policy</a> shows .NET 8 and .NET 9 out of support since <strong>10 Nov 2026</strong>, so they get no more security patches. <strong>.NET 10 (LTS, released 11 Nov 2025) is supported until 14 Nov 2028.</strong> .NET 11 is a Standard Term Support release with the same end date, so .NET 10 is the right target.</p>
+<h2 dir="auto">Scope and inventory</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Area</th>
+<th>Current state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Projects</td>
+<td>6 in <code class="notranslate">Presence.sln</code>, each setting <code class="notranslate">net8.0</code> itself: 2 NuGet libraries, 2 console tools (released as single-file binaries, framework-dependent and self-contained), 2 MSTest projects</td>
+</tr>
+<tr>
+<td>SDK pin</td>
+<td><code class="notranslate">global.json</code> <code class="notranslate">8.0.401</code>, <code class="notranslate">rollForward: feature</code></td>
+</tr>
+<tr>
+<td>Build policy</td>
+<td>The dev-qual baseline (git submodule) sets warnings as errors, <code class="notranslate">latest-recommended</code> analyzers and code style at build time. Any new SDK or analyzer warning fails the build</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>5 workflows. <code class="notranslate">actions/setup-dotnet@v4</code> reads <code class="notranslate">global.json</code>; two release jobs have no checkout. The composite actions <code class="notranslate">format-thread</code> and <code class="notranslate">post-thread</code> download framework-dependent linux-x64 binaries from the latest release</td>
+</tr>
+<tr>
+<td>Health</td>
+<td>Release build 0 warnings and 0 errors; tests 46/46 pass. 13 integration cases post to real Bluesky and Slack accounts and need secrets. No known vulnerable packages. 9 of 11 direct packages are outdated; 3 are deprecated</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">Dependencies (latest stable versions that support net10.0)</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Package</th>
+<th>From → to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FishyFlip</td>
+<td>3.1.2 → 4.3.0</td>
+<td><strong>Final release</strong>: deprecated on NuGet, repository archived June 2026, successor CarpaNet. Ships a net10.0 build. Bluesky posting is only covered by the integration tests</td>
+</tr>
+<tr>
+<td>RestSharp</td>
+<td>112.1.0 → 114.1.0</td>
+<td>The APIs presence uses are unchanged; error and redirect handling changed, so the Slack payloads need checking</td>
+</tr>
+<tr>
+<td>DotEnv.Core</td>
+<td>3.1.0 → 3.1.1</td>
+<td>Patch</td>
+</tr>
+<tr>
+<td>MinVer</td>
+<td>6.0.0 → 8.0.0</td>
+<td>Build-time only. 8.0 rejects <code class="notranslate">MinVerDefaultPreReleasePhase</code>, which the repo doesn't use</td>
+</tr>
+<tr>
+<td>DotNet.ReproducibleBuilds</td>
+<td>1.2.25 → 2.0.5</td>
+<td>Build-time only. Warns when there is no <code class="notranslate">global.json</code> (the repo has one); supports .NET 10 package pruning</td>
+</tr>
+<tr>
+<td>MSTest.TestAdapter / TestFramework</td>
+<td>3.1.1 → 4.5.3</td>
+<td>3.1.1 is marked legacy. v4 removes <code class="notranslate">Assert.ThrowsException</code> (1 use) and turns several analyzers into warnings</td>
+</tr>
+<tr>
+<td>Microsoft.NET.Test.Sdk / coverlet.collector</td>
+<td>17.8.0 → 18.12.0 / 6.0.0 → 10.1.1</td>
+<td>Major versions; both support .NET 8 and later</td>
+</tr>
+<tr>
+<td>CommandLineParser / MimeTypeMapOfficial</td>
+<td>2.9.1 / 1.0.17</td>
+<td>Already the latest stable versions (last released 2022 and 2021)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">Risks and breaking changes found (release notes plus a trial build)</h2>
+<ol dir="auto">
+<li>
+<p dir="auto"><strong>Library consumers.</strong> Both packages become net10.0-only, so projects on .NET 8 or 9 can't upgrade to the next version. Suggest tagging it <code class="notranslate">0.4.0</code>.</p>
+</li>
+<li>
+<p dir="auto"><strong>Composite actions.</strong> After the next release, their binaries need the .NET 10 runtime. Hosted Ubuntu images have it today; an explicit <code class="notranslate">actions/setup-dotnet</code> step means the actions don't depend on that.</p>
+</li>
+<li>
+<p dir="auto"><strong>Zero-warning policy.</strong> The trial build found:</p>
+<ul dir="auto">
+<li>a compile error from the removed <code class="notranslate">Assert.ThrowsException</code>;</li>
+<li>2 × the new MSTEST0065 analyzer;</li>
+<li>1 × a new <code class="notranslate">dotnet format</code> blank-line rule.</li>
+</ul>
+<p dir="auto">All three are small fixes.</p>
+</li>
+<li>
+<p dir="auto"><strong>FishyFlip is end-of-life.</strong> It won't get fixes for Bluesky API changes, and it pulls in the prerelease package <code class="notranslate">PeterO.Cbor 5.0.0-alpha2</code>. Moving to CarpaNet should be a separate change.</p>
+</li>
+<li>
+<p dir="auto"><strong>Not verifiable locally:</strong></p>
+<ul dir="auto">
+<li>The integration tests need secrets, which GitHub doesn't give to pull requests from forks.</li>
+<li>The release workflows only run on a release.</li>
+</ul>
+<p dir="auto">Mitigation: run the release scripts locally (pack with the release workflow's NuGet validator, and the publish script), and compare console output against a local stand-in for the Slack webhook.</p>
+</li>
+<li>
+<p dir="auto"><strong>Test reporting.</strong> MSTest 4 changes the display names and IDs of data-row tests.</p>
+</li>
+</ol>
+<h2 dir="auto">Effort, plan and rollback</h2>
+<p dir="auto"><strong>Effort (fixed price): about 5.5–7 h</strong>, broken down as:</p>
+<ul dir="auto">
+<li>baseline on an isolated .NET 8 SDK and release-note review: 1.5 h;</li>
+<li>retarget, SDK pin, CI and docs: 1 h;</li>
+<li>package updates and fixes: 1–1.5 h;</li>
+<li>verification: 1.5–2 h;</li>
+<li>pull request and proposed issues: 0.5–1 h.</li>
+</ul>
+<p dir="auto">The CarpaNet migration is extra (around 1–2 days).</p>
+<p dir="auto"><strong>Plan.</strong> Every step must keep the build green, the tests passing and <code class="notranslate">dotnet format</code> clean.</p>
+<ol dir="auto">
+<li>Record the baseline with the pinned SDK.</li>
+<li>Commit 1: <code class="notranslate">net10.0</code>, <code class="notranslate">global.json</code> 10.0.100 with <code class="notranslate">latestFeature</code>, CI and composite actions, docs.</li>
+<li>Commit 2: library and build-tool packages.</li>
+<li>Commit 3: test packages and the MSTest 4 fixes.</li>
+<li>Verify from a clean tree, then open a pull request with <code class="notranslate">Closes #39</code>. A maintainer runs the integration tests.</li>
+</ol>
+<p dir="auto"><strong>Rollback.</strong></p>
+<ul dir="auto">
+<li>Code: revert the merge commit or a single commit. There are no data or schema changes.</li>
+<li>NuGet: unlist a bad version and publish a fix; 0.3.x stays available.</li>
+<li>Actions: they always use the latest GitHub release. Deleting a faulty release (the release, not just its asset) makes them use the previous one again.</li>
+</ul>
+<h2 dir="auto">Appendix: baseline details</h2>
+<ul dir="auto">
+<li>Toolchain: .NET SDK 8.0.428 and runtime 8.0.34, installed separately from the machine's own SDKs and selected by <code class="notranslate">global.json</code>, on macOS arm64.</li>
+<li>Tests: 46 passed, 0 failed, 0 skipped (SocialFormat 35, Posting 11). Some unit tests need internet access; for example, <code class="notranslate">UriTests</code> fetches <code class="notranslate">https://instantiator.dev</code>.</li>
+<li><code class="notranslate">--deprecated</code>: FishyFlip (alternative: CarpaNet), and MSTest.TestAdapter and MSTest.TestFramework 3.1.1 (legacy).</li>
+<li>GitHub runners: the Ubuntu 24.04 and 26.04 images (version 20261122) include .NET SDKs 8.0 through 11.0. Node 20 was removed on 23 Sep 2026, so the repo's <code class="notranslate">@v4</code> actions run on Node 24.</li>
+</ul>
+</main></body></html>
