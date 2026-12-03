@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratyush Sachan · Video AI pipelines and .NET 10 upgrades</title>
+<meta name="description" content="I turn hours of video into transcripts, clips and searchable moments, and move .NET 8/9 apps to supported .NET 10. Fixed scope, fixed price.">
+<style>
+  :root { --ink: #16181d; --muted: #5b6270; --line: #e4e6eb; --accent: #2f6fed; --bg: #fafbfc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: #fff; }
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 64px; }
+  header { padding: 56px 0 32px; }
+  h1 { font-size: 2.1rem; line-height: 1.25; margin: 0 0 12px; }
+  h2 { font-size: 1.35rem; margin: 48px 0 16px; }
+  h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  p { margin: 0 0 12px; }
+  .lead { font-size: 1.15rem; color: var(--muted); max-width: 680px; }
+  .cta { display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: var(--bg); }
+  .price { color: var(--muted); font-size: 0.95rem; }
+  ul { padding-left: 20px; margin: 8px 0 0; }
+  li { margin: 4px 0; }
+  img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+  .metric { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .metric b { display: block; font-size: 1.3rem; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; padding-left: 36px; position: relative; margin: 10px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.8rem; text-align: center; line-height: 24px; }
+  footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; color: var(--muted); font-size: 0.85rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="price">Pratyush Sachan · Independent engineer</p>
+    <h1>I turn hours of video into clips, transcripts and searchable moments, and I move .NET apps back onto supported versions.</h1>
+    <p class="lead">Fixed scope, fixed price, written updates. I work from India, and my evenings overlap European afternoons and US mornings.</p>
+    <a class="cta" href="mailto:pratyush.builds@gmail.com?subject=Project%20enquiry">Tell me what you have</a>
+  </header>
+
+  <h2>What I offer</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Video AI pipelines</h3>
+      <p>Long video in; transcripts, timestamped moments and captioned vertical clips out. Local or cloud.</p>
+      <ul>
+        <li><b>Paid pilot:</b> 1 hour of your footage → transcript, moment list, 3 sample clips. <span class="price">$150, 3–5 days</span></li>
+        <li><b>Build:</b> your own pipeline, documented and handed over. <span class="price">from $800</span></li>
+        <li><b>Care plan:</b> runs, fixes, small changes. <span class="price">from $150/month</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>.NET 10 upgrades</h3>
+      <p>.NET 8 and 9 stopped receiving security patches on 10 November 2026. .NET 10 (LTS) is supported until November 2028.</p>
+      <ul>
+        <li><b>Assessment:</b> risks, dependency map, effort, plan. Credited if you go ahead. <span class="price">$150, 2–4 days</span></li>
+        <li><b>Upgrade:</b> tests green, CI updated, rollback plan. <span class="price">from $600</span></li>
+        <li><b>Care plan:</b> monthly patches and dependency updates. <span class="price">from $250/month</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Proof</h2>
+  <div class="card">
+    <h3>video-moments: a 12-minute film to 3 ready-to-post clips in 70 seconds</h3>
+    <img src="preview.jpg" alt="Three vertical clips with hooks and captions, rendered from the open film Tears of Steel">
+    <div class="metrics">
+      <div class="metric"><b>70 s</b>end to end, locally on a 16 GB Mac</div>
+      <div class="metric"><b>79%</b>of official subtitle lines found</div>
+      <div class="metric"><b>0.39 s</b>median timing offset</div>
+      <div class="metric"><b>−14 LUFS</b>±0.5 LU on every clip</div>
+    </div>
+    <p>Speech-only transcription (Silero VAD + Whisper), shot and loudness signals, moments proposed by a local LLM for a human editor to approve, and 9:16 renders with captions. The README documents the measured trade-offs behind each default.</p>
+    <p><a href="https://github.com/PratyushS7/video-moments">Code and demo on GitHub</a></p>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h3>.NET 8 → .NET 10 upgrade</h3>
+      <p>An open-source solution (2 NuGet libraries, 2 CLI tools, GitHub Actions) upgraded as its maintainer requested: all six projects on .NET 10, every dependency on its latest stable version, and a vulnerability check.</p>
+      <ul>
+        <li>0 warnings before and after</li>
+        <li>46 / 46 tests passing</li>
+        <li>0 vulnerable packages</li>
+        <li>9 → 0 outdated packages</li>
+      </ul>
+      <p style="margin-top:8px"><a href="https://github.com/instantiator/presence/pull/45">Pull request</a> · sample assessment on request</p>
+    </div>
+    <div class="card">
+      <h3>Private production pipeline</h3>
+      <p>15.7 hours of 4K footage indexed on a 16 GB Mac: subtitle OCR, loop-free transcription, motion analysis, music auto-mute, −14 LUFS mastering, and publishing that never posts without approval.</p>
+    </div>
+    <div class="card">
+      <h3>Sports-video analysis</h3>
+      <p>Ball tracking (WASB), event spotting (AdaSpot) and pose estimation (RTMPose, MediaPipe) integrated and tested on real footage, plus a .NET 10 web app with an Android Health Connect connector.</p>
+    </div>
+  </div>
+
+  <h2>How I work</h2>
+  <ol class="steps">
+    <li><b>A small paid first step.</b> A pilot or an assessment, so you see the quality before committing to a build.</li>
+    <li><b>Fixed scope and price.</b> Written down before work starts, with milestones for anything larger.</li>
+    <li><b>Written updates.</b> Short progress notes you can read on your schedule. Calls only when they help.</li>
+    <li><b>Handover.</b> Documentation, tests and a walkthrough, so the work is yours.</li>
+  </ol>
+
+  <h2>Get in touch</h2>
+  <p>Send a note with what you have (footage, codebase, volume) and what you want out of it. I reply within one working day.</p>
+  <a class="cta" href="mailto:pratyush.builds@gmail.com?subject=Project%20enquiry">pratyush.builds@gmail.com</a>
+
+  <footer>
+    Demo footage: <i>Tears of Steel</i>, (CC) Blender Foundation | mango.blender.org, licensed CC BY 3.0.
+  </footer>
+</main>
+</body>
+</html>
