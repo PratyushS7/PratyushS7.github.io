@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whisper on film audio: why I transcribe only the speech, and how I picked the threshold</title>
+<meta name="description" content="Whisper loops and mistimes lines on film and game audio. Transcribing only the speech regions, with a measured VAD threshold, fixed both: 79% subtitle-line recall and a 0.39 s median offset.">
+<style>
+  body { margin:0; font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#16181d; background:#fff; }
+  main { max-width:760px; margin:0 auto; padding:36px 20px 64px; }
+  h1 { font-size:1.9rem; line-height:1.25; margin:0 0 8px; } .by { color:#5b6270; margin-bottom:28px; }
+  table { border-collapse:collapse; margin:14px 0; font-size:.95rem; } th, td { border:1px solid #e3e5ea; padding:6px 12px; text-align:left; }
+  th { background:#f6f7f9; } pre { background:#f6f8fa; border-radius:10px; padding:14px; overflow-x:auto; font-size:.85rem; line-height:1.45; }
+  code { font-family:ui-monospace,Menlo,monospace; } a { color:#2f6fed; } h2 { margin-top:34px; }
+</style></head><body><main>
+<h1>Whisper on film audio: why I transcribe only the speech, and how I picked the threshold</h1>
+<div class="by">Pratyush Sachan · 3 December 2026 · <a href="./">Home</a> · <a href="https://pratyushs7.github.io/video-moments/">Live demo</a></div>
+<p>Run Whisper over a whole soundtrack and two things go wrong. Over music and sound effects it can get stuck<br>
+repeating one line, and whisper.cpp's built-in voice-activity detection stretches each line's start back over the<br>
+silence before it. For clipping and subtitles, both are fatal: you need to know who said what, and when.</p>
+<h2>The fix: speech only, then map back</h2>
+<ol>
+<li>Find speech regions with Silero VAD (whisper.cpp supports a ggml build of it).</li>
+<li>Stitch only those regions together, with 0.6 s of silence between them.</li>
+<li>Run Whisper once on the stitched audio.</li>
+<li>Map every line back to the original clock with an offset table.</li>
+</ol>
+<div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-k">def</span> <span class="pl-en">to_source</span>(<span class="pl-s1">t</span>, <span class="pl-s1">table</span>, <span class="pl-s1">end</span><span class="pl-c1">=</span><span class="pl-c1">False</span>):
+    <span class="pl-k">for</span> <span class="pl-s1">i</span>, (<span class="pl-s1">cat_start</span>, <span class="pl-s1">cat_end</span>, <span class="pl-s1">src_start</span>) <span class="pl-c1">in</span> <span class="pl-en">enumerate</span>(<span class="pl-s1">table</span>):
+        <span class="pl-k">if</span> <span class="pl-s1">t</span> <span class="pl-c1">&lt;</span> <span class="pl-s1">cat_start</span>:                      <span class="pl-c"># inside an inserted gap</span>
+            <span class="pl-k">if</span> <span class="pl-s1">end</span> <span class="pl-c1">and</span> <span class="pl-s1">i</span>:
+                <span class="pl-s1">pa</span>, <span class="pl-s1">pb</span>, <span class="pl-s1">ps</span> <span class="pl-c1">=</span> <span class="pl-s1">table</span>[<span class="pl-s1">i</span> <span class="pl-c1">-</span> <span class="pl-c1">1</span>]
+                <span class="pl-k">return</span> <span class="pl-s1">ps</span> <span class="pl-c1">+</span> (<span class="pl-s1">pb</span> <span class="pl-c1">-</span> <span class="pl-s1">pa</span>)          <span class="pl-c"># a line's end snaps back</span>
+            <span class="pl-k">return</span> <span class="pl-s1">src_start</span>                   <span class="pl-c"># a line's start snaps forward</span>
+        <span class="pl-k">if</span> <span class="pl-s1">t</span> <span class="pl-c1">&lt;=</span> <span class="pl-s1">cat_end</span>:
+            <span class="pl-k">return</span> <span class="pl-s1">src_start</span> <span class="pl-c1">+</span> (<span class="pl-s1">t</span> <span class="pl-c1">-</span> <span class="pl-s1">cat_start</span>)
+    <span class="pl-s1">cat_start</span>, <span class="pl-s1">cat_end</span>, <span class="pl-s1">src_start</span> <span class="pl-c1">=</span> <span class="pl-s1">table</span>[<span class="pl-c1">-</span><span class="pl-c1">1</span>]
+    <span class="pl-k">return</span> <span class="pl-s1">src_start</span> <span class="pl-c1">+</span> (<span class="pl-s1">cat_end</span> <span class="pl-c1">-</span> <span class="pl-s1">cat_start</span>)</pre></div>
+<h2>Measuring it instead of guessing</h2>
+<p>I tested on the open film <em>Tears of Steel</em> (CC BY), because it has official English subtitles to compare against.<br>
+The first run found only 64.5% of subtitle lines. Most misses were shouted lines over loud action, which the VAD<br>
+had skipped. So I swept the threshold:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>VAD threshold</th>
+<th>Speech found</th>
+<th>Subtitle lines covered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.50</td>
+<td>95 s</td>
+<td>46 / 76</td>
+</tr>
+<tr>
+<td>0.35</td>
+<td>107 s</td>
+<td>50 / 76</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td>116 s</td>
+<td>52 / 76</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>144 s</td>
+<td>60 / 76</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>149 s</td>
+<td>60 / 76</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>A band-pass filter before VAD (150 Hz–4 kHz) added almost nothing. At 0.15, line recall went to 78.9% and the<br>
+median timing offset fell from 0.78 s to 0.39 s. The obvious worry with a low threshold is hallucination, so I<br>
+checked every transcript line against the subtitles. Only one had no subtitle nearby, and it was real speech:<br>
+the opening countdown, which the subtitle file leaves out.</p>
+<p>One more fix: without a length cap, a single Whisper segment could span speech regions that are far apart, and<br>
+one line landed 13 s early. Capping lines at 60 characters fixed that, and gives caption-sized lines.</p>
+<h2>Takeaways</h2>
+<ul>
+<li>Never trust a default threshold on mixed audio. Measure against something.</li>
+<li>Subtitles aren't verbatim, so judge by line recall and timing, not word error rate.</li>
+<li>Keep the stitching table: it's what makes the timestamps honest.</li>
+</ul>
+<p>The code, the threshold sweep and the full run report are on GitHub: <a href="https://github.com/PratyushS7/video-moments">https://github.com/PratyushS7/video-moments</a>.<br>
+I build pipelines like this for teams with a lot of video. Get in touch: <a href="mailto:pratyush.builds@gmail.com">pratyush.builds@gmail.com</a></p>
+</main></body></html>
